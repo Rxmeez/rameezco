@@ -1,4 +1,5 @@
 import { projects } from "../data/projects";
+import { posts } from "../data/posts";
 import { mediumPosts } from "../data/medium";
 import { notes } from "../data/notes";
 
@@ -36,12 +37,31 @@ export function extractWikilinks(html: string): string[] {
   return [...new Set(links)];
 }
 
+// Everything a [[slug]] can point at. Projects have no page of their own.
+const linkTargets = new Map<string, { title: string; url: string }>([
+  ...projects.map((p) => [slugify(p.title), { title: p.title, url: "/projects" }] as const),
+  ...notes.map((n) => [n.slug, { title: n.title, url: `/notes/${n.slug}` }] as const),
+  ...[...mediumPosts, ...posts].map(
+    (p) => [p.slug, { title: p.title, url: `/writing/${p.slug}` }] as const,
+  ),
+]);
+
+/** Turns [[slug]] into a link with the target's title. Unknown slugs are left as they are. */
+export function renderWikilinks(html: string): string {
+  return html.replace(/\[\[([^\]]+)\]\]/g, (match, slug: string) => {
+    const target = linkTargets.get(slug.trim());
+    return target ? `<a href="${target.url}">${target.title}</a>` : match;
+  });
+}
+
 export function buildFullGraph(): GraphData {
   const nodeMap = new Map<string, GraphNode>();
   const edges: GraphEdge[] = [];
 
-  // 1. Add medium post nodes + connect via tags
-  for (const mp of mediumPosts) {
+  const writing = [...posts, ...mediumPosts];
+
+  // 1. Add post nodes (on-site and Medium) + connect via tags
+  for (const mp of writing) {
     nodeMap.set(mp.slug, {
       id: mp.slug,
       label: mp.title,
@@ -63,7 +83,7 @@ export function buildFullGraph(): GraphData {
     }
   }
 
-  // 2. Add note nodes + connect via tags + cross-link with medium posts
+  // 2. Add note nodes + connect via tags + cross-link with posts
   for (const note of notes) {
     nodeMap.set(note.slug, {
       id: note.slug,
@@ -85,7 +105,7 @@ export function buildFullGraph(): GraphData {
       edges.push({ from: note.slug, to: tagId });
     }
     const noteTagIds = note.tags.map((t) => `tag:${t}`);
-    for (const mp of mediumPosts) {
+    for (const mp of writing) {
       const mpTagIds = mp.tags.map((t) => `tag:${t}`);
       if (noteTagIds.filter((nt) => mpTagIds.includes(nt)).length > 0) {
         edges.push({ from: note.slug, to: mp.slug });
@@ -107,7 +127,7 @@ export function buildFullGraph(): GraphData {
     }
 
     const projectTagIds = project.tags.map((t) => `tag:${t.toLowerCase()}`);
-    for (const mp of mediumPosts) {
+    for (const mp of writing) {
       const mpTagIds = mp.tags.map((t) => `tag:${t.toLowerCase()}`);
       const overlap = projectTagIds.filter((pt) => mpTagIds.includes(pt));
       if (overlap.length > 0) {
@@ -123,7 +143,17 @@ export function buildFullGraph(): GraphData {
     }
   }
 
-  // 4. Count links per node
+  // 4. Add wikilinks, unless the two are already connected
+  const connected = new Set(edges.flatMap((e) => [`${e.from} ${e.to}`, `${e.to} ${e.from}`]));
+  for (const item of [...posts, ...notes]) {
+    for (const target of extractWikilinks(item.content)) {
+      if (!nodeMap.has(target) || connected.has(`${item.slug} ${target}`)) continue;
+      edges.push({ from: item.slug, to: target });
+      connected.add(`${item.slug} ${target}`).add(`${target} ${item.slug}`);
+    }
+  }
+
+  // 5. Count links per node
   for (const edge of edges) {
     const from = nodeMap.get(edge.from);
     const to = nodeMap.get(edge.to);

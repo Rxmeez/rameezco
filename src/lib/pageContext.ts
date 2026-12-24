@@ -4,6 +4,7 @@ import { notes } from "../data/notes";
 import { projects } from "../data/projects";
 import { aiMeta } from "../data/aiMeta";
 import { cvPlainText } from "../data/cv";
+import { renderWikilinks } from "./graph";
 
 export interface ContentLink {
   title: string;
@@ -97,7 +98,7 @@ export function getCurrentPageContext(): PageContext | null {
       return {
         type: "post",
         title: article.title,
-        content: stripHtml(article.content ?? ""),
+        content: stripHtml(renderWikilinks(article.content ?? "")),
         slug: article.slug,
       };
     }

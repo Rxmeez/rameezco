@@ -4,7 +4,7 @@ import { usePostHog } from "../lib/analytics";
 import SeoMeta from "../components/SeoMeta";
 import Backlinks from "../components/Backlinks";
 import { notes } from "../data/notes";
-import { buildFullGraph } from "../lib/graph";
+import { buildFullGraph, renderWikilinks } from "../lib/graph";
 import { readingTimeMinutes } from "../lib/readingTime";
 import { SITE } from "../data/site";
 import { noteJsonLd } from "../lib/jsonLd";
@@ -138,7 +138,7 @@ export default function NotesPost() {
       <div
         ref={contentRef}
         className="post-content"
-        dangerouslySetInnerHTML={{ __html: replaceMascotImages(note.content) }}
+        dangerouslySetInnerHTML={{ __html: renderWikilinks(replaceMascotImages(note.content)) }}
       />
       <Backlinks
         currentSlug={note.slug}

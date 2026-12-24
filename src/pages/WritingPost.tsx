@@ -7,7 +7,7 @@ import RelatedPosts from "../components/RelatedPosts";
 import Backlinks from "../components/Backlinks";
 import { posts } from "../data/posts";
 import { mediumPosts } from "../data/medium";
-import { buildFullGraph } from "../lib/graph";
+import { buildFullGraph, renderWikilinks } from "../lib/graph";
 import { readingTimeMinutes } from "../lib/readingTime";
 import { SITE } from "../data/site";
 import { blogPostingJsonLd } from "../lib/jsonLd";
@@ -24,6 +24,7 @@ import bash from "highlight.js/lib/languages/bash";
 import python from "highlight.js/lib/languages/python";
 import javascript from "highlight.js/lib/languages/javascript";
 import json from "highlight.js/lib/languages/json";
+import swift from "highlight.js/lib/languages/swift";
 import "highlight.js/styles/github-dark-dimmed.css";
 import "../syntax.css";
 
@@ -34,6 +35,7 @@ hljs.registerLanguage("bash", bash);
 hljs.registerLanguage("python", python);
 hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("json", json);
+hljs.registerLanguage("swift", swift);
 hljs.registerLanguage("js", javascript);
 hljs.registerLanguage("ts", javascript);
 
@@ -108,7 +110,7 @@ export default function WritingPost() {
     return <NotFound />;
   }
 
-  const content = replaceMascotImages(article.content ?? "");
+  const content = renderWikilinks(replaceMascotImages(article.content ?? ""));
   const tags = article.tags ?? [];
 
   return (
