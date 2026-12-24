@@ -14,7 +14,7 @@ interface Section {
   items?: string[];
 }
 
-const LAST_UPDATED = "June 2025";
+const LAST_UPDATED = "December 2026";
 
 const sections: Section[] = [
   {
@@ -32,8 +32,11 @@ const sections: Section[] = [
     title: "side project",
     tag: "building",
     tone: "active",
-    content:
-      "Exploring what a mini AI-first platform could look like — standardising how AI tools and agents are deployed and managed across multiple teams, with a focus on reproducibility and governance.",
+    items: [
+      "Superkeys — a macOS app that turns Caps Lock and right Command into private keys for apps, windows and desktops. Shipped and open source.",
+      "Freshet — an orchestrator that keeps dbt models on BigQuery within a maximum lag of their sources, with no cron. Working against a sandbox project, not yet in production.",
+      "Bitlathe — an offline developer toolbox for the Mac that works out what you pasted. Shipped and open source.",
+    ],
   },
   {
     id: "learning",
