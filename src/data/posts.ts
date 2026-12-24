@@ -122,6 +122,8 @@ static func close(_ a: CGRect, _ b: CGRect) -&gt; Bool {
 <p>From there you work backwards. Say orders land at 09:00 and a report may be 30 minutes behind, so it is due at 09:30. If the report takes 2 minutes to build and its parent takes 3, the parent must start by 09:25. That is its latest start. An expensive model waits until then, so several loads go into one build. A cheap one starts at once, unless it was already built within the last lag window.</p>
 <p>If a build changes 0 rows, it stops there and nothing below it is built.</p>
 <p>One rule I had to throw away was "a model is ready when all its parents are fresh". It sounds obviously right. But a parent fed by a stream is out of date again a second after each build, so its children would never run. The better test is whether the parent still owes changes as old as the ones the child is waiting to build.</p>
+<p>The plan is a page in the dashboard, with a reason beside every model. This is Freshet's demo, which runs over a made-up shop:</p>
+<img src="/images/freshet-plan.webp" alt="Freshet's plan page. A model called refunds has failed a test and holds up finance_daily, and a table lists what will build next, when, and why each model is waiting" width="1440" height="900" loading="lazy" />
 <h2>The Scheduler Is a Pure Function</h2>
 <p>Rules like these interact, and they are painful to test with real builds and real waiting. So the scheduler does no I/O. It takes a snapshot and returns a plan:</p>
 <pre><code class="language-ts">export interface Clock {
