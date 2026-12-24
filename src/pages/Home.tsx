@@ -6,6 +6,8 @@ import NowSection from "../components/NowSection";
 import SeoMeta from "../components/SeoMeta";
 import { mediumPosts } from "../data/medium";
 import { notes } from "../data/notes";
+import { posts } from "../data/posts";
+import { projects } from "../data/projects";
 import { SITE } from "../data/site";
 import { personJsonLd } from "../lib/jsonLd";
 
@@ -16,7 +18,7 @@ export default function Home() {
     document.title = "Rameez Khan — Software Engineer";
   }, []);
 
-  const recentPosts = [...mediumPosts]
+  const recentPosts = [...posts, ...mediumPosts]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 2);
 
@@ -44,15 +46,15 @@ export default function Home() {
           <h3 className="home-card-head">Quick links</h3>
           <div className="home-stats">
             <Link to="/writing" className="home-stat">
-              <span className="home-stat-num">7</span>
+              <span className="home-stat-num">{posts.length + mediumPosts.length}</span>
               <span className="home-stat-label">Articles</span>
             </Link>
             <Link to="/notes" className="home-stat">
-              <span className="home-stat-num">4</span>
+              <span className="home-stat-num">{notes.length}</span>
               <span className="home-stat-label">Notes</span>
             </Link>
             <Link to="/projects" className="home-stat">
-              <span className="home-stat-num">3</span>
+              <span className="home-stat-num">{projects.length}</span>
               <span className="home-stat-label">Projects</span>
             </Link>
             <Link to="/writing/graph" className="home-stat">

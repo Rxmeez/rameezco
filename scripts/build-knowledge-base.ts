@@ -4,6 +4,7 @@ import { notes } from "../src/data/notes";
 import { projects } from "../src/data/projects";
 import { SITE } from "../src/data/site";
 import { cv, stripBoldMarkers } from "../src/data/cv";
+import { renderWikilinks } from "../src/lib/graph";
 import { writeFileSync } from "node:fs";
 
 interface KnowledgeChunk {
@@ -65,11 +66,11 @@ async function buildKnowledgeBase() {
     id: "about-rameez",
     type: "site",
     source: "About Rameez",
-    text: `Rameez Khan is a software engineer who writes about data engineering, Go, SQL, and developer tooling. His technical writing covers SQL window functions in BigQuery (FIRST_VALUE and LAST_VALUE frame clause behaviour), dbt unit testing for macros using dbt 1.8 native unit tests, Goose database schema migration tool for Go services, and Go error handling patterns including sentinel errors, error wrapping with fmt.Errorf, and custom error types. His projects include ox-db (a TypeScript database query tool with a clean UI for writing and executing SQL across multiple database types) and bragdoc (a second brain tool for tracking professional accomplishments — designed for performance reviews, interviews, and 1:1s). He has a machine learning background including a self-driving car project using CNNs and behavioral cloning. He is active on GitHub as rxmeez and publishes on Medium as @rxmeez. His interests span backend systems, data pipelines, and tools that make developers more effective.`,
+    text: `Rameez Khan is a software engineer who writes about data engineering, Go, SQL, and developer tooling. His technical writing covers SQL window functions in BigQuery (FIRST_VALUE and LAST_VALUE frame clause behaviour), dbt unit testing for macros using dbt 1.8 native unit tests, Goose database schema migration tool for Go services, and Go error handling patterns including sentinel errors, error wrapping with fmt.Errorf, and custom error types. His recent projects are Superkeys (a macOS app that turns Caps Lock and right Command into private keys for apps, windows and desktops), Freshet (an event-driven orchestrator for dbt on BigQuery that schedules by maximum lag instead of cron) and Bitlathe (an offline developer toolbox for the Mac). Earlier ones include ox-db (a macOS desktop database client with a Go backend and a React and TypeScript frontend) and bragdoc (a second brain tool for tracking professional accomplishments — designed for performance reviews, interviews, and 1:1s). He has a machine learning background including a self-driving car project using CNNs and behavioral cloning. He is active on GitHub as rxmeez and publishes on Medium as @rxmeez. His interests span backend systems, data pipelines, and tools that make developers more effective.`,
   });
 
   for (const post of posts) {
-    const plain = stripHtml(post.content);
+    const plain = stripHtml(renderWikilinks(post.content));
     for (let i = 0; i < chunkText(plain).length; i++) {
       chunks.push({
         id: `post-${post.slug}-${i}`,
